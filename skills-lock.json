@@ -1,11 +1,18 @@
 {
-  "version": 2,
   "skills": {
+    "build-awwwards-quality-sites": {
+      "commit": "f66477f9e173bfb3b14af52dcbdb685298b86afb",
+      "computedHash": "8a661b539323c08d28ece1b242de7285403469bfc0a09028f783cfc9338dcae6",
+      "skillPath": "agent-skills/web-design/build-awwwards-quality-sites/SKILL.md",
+      "source": "mengto/skills",
+      "sourceType": "github"
+    },
     "chrome-devtools": {
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
+      "computedHash": "5487469a94b2003f826cddc0f7c5c021541b194a3a8ca0e010c34845da7641ac",
       "skillPath": "skills/chrome-devtools/SKILL.md",
-      "computedHash": "5487469a94b2003f826cddc0f7c5c021541b194a3a8ca0e010c34845da7641ac"
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
