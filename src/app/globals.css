@@ -484,3 +484,27 @@
 .animate-spin-slow {
   animation: spin-slow 3s linear infinite;
 }
+/* ───────────────────────── Landing page motion ─────────────────────────
+   The hidden "start" states below exist ONLY under html.motion-ok, a class a
+   small inline script adds when (a) JavaScript runs and (b) the visitor has not
+   asked for reduced motion. No JS, or reduced motion, means no class, so every
+   word and block is simply visible. A failsafe in that script removes the class
+   if the animation code never starts. */
+.sw-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* room for descenders and tight tracking so glyphs are not clipped */
+  padding: 0 0.06em 0.12em;
+  margin: 0 -0.06em -0.12em;
+}
+.sw {
+  display: inline-block;
+  will-change: transform;
+}
+html.motion-ok [data-split] .sw,
+html.motion-ok [data-reveal],
+html.motion-ok [data-float],
+html.motion-ok [data-hero-fade] {
+  opacity: 0;
+}
