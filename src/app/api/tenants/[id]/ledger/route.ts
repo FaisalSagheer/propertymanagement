@@ -4,24 +4,41 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { connectDB } from "@/lib/db";
 import { tenantLedgerService } from "@/lib/services/tenant-ledger.service";
 import {
   createSuccessResponse,
   createErrorResponse,
   handleApiError,
+  withRoleAndDB,
 } from "@/lib/api-utils";
+import { requirePermission } from "@/lib/auth/require-permission";
+import { staffCanAccessTenant } from "@/lib/auth/payment-access";
+import { UserRole } from "@/types";
 import { Types } from "mongoose";
+
+const ALL = [UserRole.ADMIN, UserRole.MANAGER, UserRole.TENANT];
+
+/** null when allowed; otherwise the response to send (404, so ids are not probeable). */
+async function authorizeLedger(
+  user: { id: string; role: string; permissions?: string[] },
+  tenantId: string
+) {
+  if (user.role === UserRole.TENANT) {
+    return user.id === tenantId ? null : createErrorResponse("Not found", 404);
+  }
+  const denied = requirePermission(user as never, "tenant_view");
+  if (denied) return denied;
+  return (await staffCanAccessTenant(user, tenantId))
+    ? null
+    : createErrorResponse("Not found", 404);
+}
 
 // ============================================================================
 // GET /api/tenants/[id]/ledger - Get tenant ledger
 // ============================================================================
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export const GET = withRoleAndDB(ALL)(
+  async (user, request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
   try {
-    await connectDB();
 
     const { id: tenantId } = await params;
     const { searchParams } = new URL(request.url);
@@ -29,6 +46,11 @@ export async function GET(
     if (!Types.ObjectId.isValid(tenantId)) {
       return createErrorResponse("Invalid tenant ID", 400);
     }
+
+    // The ledger is a tenant's full financial history: the tenant themselves, or
+    // staff acting within their own properties, and nobody else.
+    const blocked = await authorizeLedger(user, tenantId);
+    if (blocked) return blocked;
 
     // Parse query parameters
     const leaseId = searchParams.get("leaseId");
@@ -85,17 +107,14 @@ export async function GET(
   } catch (error) {
     return handleApiError(error, "Failed to retrieve tenant ledger");
   }
-}
+});
 
 // ============================================================================
 // POST /api/tenants/[id]/ledger - Generate custom ledger report
 // ============================================================================
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export const POST = withRoleAndDB(ALL)(
+  async (user, request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
   try {
-    await connectDB();
 
     const { id: tenantId } = await params;
     const body = await request.json();
@@ -103,6 +122,11 @@ export async function POST(
     if (!Types.ObjectId.isValid(tenantId)) {
       return createErrorResponse("Invalid tenant ID", 400);
     }
+
+    // The ledger is a tenant's full financial history: the tenant themselves, or
+    // staff acting within their own properties, and nobody else.
+    const blocked = await authorizeLedger(user, tenantId);
+    if (blocked) return blocked;
 
     const {
       leaseId,
@@ -218,17 +242,14 @@ export async function POST(
   } catch (error) {
     return handleApiError(error, "Failed to generate custom ledger report");
   }
-}
+});
 
 // ============================================================================
 // Helper endpoint for current balance
 // ============================================================================
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export const PATCH = withRoleAndDB(ALL)(
+  async (user, request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
   try {
-    await connectDB();
 
     const { id: tenantId } = await params;
     const { searchParams } = new URL(request.url);
@@ -237,6 +258,11 @@ export async function PATCH(
     if (!Types.ObjectId.isValid(tenantId)) {
       return createErrorResponse("Invalid tenant ID", 400);
     }
+
+    // The ledger is a tenant's full financial history: the tenant themselves, or
+    // staff acting within their own properties, and nobody else.
+    const blocked = await authorizeLedger(user, tenantId);
+    if (blocked) return blocked;
 
     // Get current balance information
     const balanceInfo = await tenantLedgerService.getCurrentBalance(
@@ -251,4 +277,4 @@ export async function PATCH(
   } catch (error) {
     return handleApiError(error, "Failed to retrieve current balance");
   }
-}
+});

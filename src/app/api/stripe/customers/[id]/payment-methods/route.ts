@@ -5,6 +5,9 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
+import { withRoleAndDB } from "@/lib/api-utils";
+import { ownStripeIdentity } from "@/lib/auth/stripe-access";
+import { UserRole } from "@/types";
 import { Types } from "mongoose";
 
 import connectDB from "@/lib/mongodb";
@@ -173,14 +176,22 @@ async function resolveStripeCustomerId(
   return null;
 }
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export const GET = withRoleAndDB([UserRole.ADMIN, UserRole.TENANT])(
+  async (user, request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
   try {
     const { searchParams } = new URL(request.url);
     const type = searchParams.get("type") || "card";
     const resolvedParams = await params;
+
+    // Signed-in only: a tenant may look up only their OWN Stripe customer (by
+    // their user id, tenant id or customer id); an admin may look up any. This
+    // used to list any customer's saved cards for anyone who knew a `cus_` id.
+    if (user.role === UserRole.TENANT) {
+      const own = await ownStripeIdentity(user.id);
+      if (!own.identifiers.has(resolvedParams.id)) {
+        return NextResponse.json({ error: "Not found" }, { status: 404 });
+      }
+    }
 
     const resolvedCustomerId = await resolveStripeCustomerId(resolvedParams.id);
 
@@ -228,4 +239,4 @@ export async function GET(
       { status: 500 }
     );
   }
-}
+});

@@ -1,166 +1,172 @@
 /**
  * PropertyPro - Payment Processing API
- * Process individual payments with real-time synchronization
+ *
+ * Confirms a tenant's card payment and records it against the payment.
+ *
+ * SECURITY: this used to trust the browser. It had no login check, "simulated"
+ * the card provider (a random 90% success), and then marked the payment PAID for
+ * whatever amount the client sent, so anyone could mark any payment paid without
+ * paying. Now:
+ *   - the caller must be signed in: the tenant who owns the payment, or staff
+ *     acting within their own properties (anyone else gets 404);
+ *   - the Stripe PaymentIntent the server created for THIS payment must have
+ *     actually succeeded: it is fetched from Stripe here, and its amount (not the
+ *     client's) is what gets recorded;
+ *   - repeating the call, or racing the Stripe webhook, is harmless.
+ * Cash and other manual payments go through POST /api/payments/record instead.
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDatabase } from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
+import mongoose from "mongoose";
+import Stripe from "stripe";
+import { connectToDatabase } from "@/lib/mongodb";
+import { stripe } from "@/lib/stripe";
+import { withRoleAndDB } from "@/lib/api-utils";
+import { idOf, staffCanAccessPaymentDoc } from "@/lib/auth/payment-access";
+import { UserRole } from "@/types";
 import { triggerPaymentUpdate } from "../../stream/route";
 
-interface ProcessPaymentRequest {
-  paymentMethodId: string;
-  amount: number;
-  processPayment: boolean;
-  paymentMethod: "credit_card" | "bank_transfer" | "check";
-  notes?: string;
+const ALL = [UserRole.ADMIN, UserRole.MANAGER, UserRole.TENANT];
+
+/**
+ * The raw database handle. `connectToDatabase()` returns the Mongoose module, not
+ * `{ db }`, so the old `const { db } = await connectToDatabase()` was `undefined`
+ * and this route crashed on its first query.
+ */
+async function getDb() {
+  await connectToDatabase();
+  const db = mongoose.connection.db;
+  if (!db) throw new Error("Database is not connected");
+  return db;
+}
+const PAID = ["paid", "completed"];
+
+const fail = (status: number, error: string, extra: Record<string, unknown> = {}) =>
+  NextResponse.json({ success: false, error, message: error, ...extra }, { status });
+
+/** The owning tenant, or staff within their property scope. */
+async function mayUse(user: { id: string; role: string; permissions?: string[] }, payment: any) {
+  if (user.role === UserRole.TENANT) return idOf(payment.tenantId) === user.id;
+  return staffCanAccessPaymentDoc(user, payment);
 }
 
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const paymentId = (await params).id;
-    const body: ProcessPaymentRequest = await request.json();
+export const POST = withRoleAndDB(ALL)(
+  async (user, request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
+    try {
+      const paymentId = (await params).id;
+      if (!ObjectId.isValid(paymentId)) return fail(400, "Invalid payment ID");
 
+      let body: Record<string, any> | null = null;
+      try {
+        const parsed = await request.json();
+        body = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+      } catch {
+        body = null;
+      }
+      const intentId = typeof body?.stripePaymentIntentId === "string" ? body.stripePaymentIntentId : "";
+      if (!body || !intentId) return fail(400, "Missing required fields");
 
-    // Validate request
-    if (!paymentId || !body.paymentMethodId || !body.amount) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 }
-      );
-    }
+      const db = await getDb();
+      const payment = await db.collection("payments").findOne({ _id: new ObjectId(paymentId) });
+      // 404 for "not yours" as well as "not there".
+      if (!payment || !(await mayUse(user, payment))) return fail(404, "Payment not found");
 
-    // Connect to database
-    const { db } = await connectToDatabase();
+      // Only the intent this server created for this payment can settle it.
+      if (!payment.stripePaymentIntentId || payment.stripePaymentIntentId !== intentId) {
+        return fail(400, "That payment intent does not belong to this payment");
+      }
 
-    // Find the payment
-    const payment = await db.collection("payments").findOne({
-      _id: new ObjectId(paymentId),
-    });
+      // Already settled (e.g. the Stripe webhook got there first): not an error.
+      if (PAID.includes(payment.status)) {
+        return NextResponse.json({
+          success: true,
+          alreadyProcessed: true,
+          data: { payment, transaction: { id: payment.transactionId ?? intentId, amount: payment.paidAmount ?? payment.amountPaid, status: "completed" } },
+        });
+      }
 
-    if (!payment) {
-      return NextResponse.json({ error: "Payment not found" }, { status: 404 });
-    }
+      // Ask Stripe. Never take the client's word that it paid.
+      let intent: Stripe.PaymentIntent;
+      try {
+        intent = await stripe.paymentIntents.retrieve(intentId);
+      } catch (error) {
+        console.error("[payments/process] Stripe lookup failed:", error);
+        return fail(502, "Could not verify the payment with Stripe. Please try again.");
+      }
+      if (intent.metadata?.paymentId && intent.metadata.paymentId !== paymentId) {
+        return fail(400, "That payment intent does not belong to this payment");
+      }
+      if (intent.status !== "succeeded") {
+        return fail(409, "The payment has not completed yet", { stripeStatus: intent.status });
+      }
 
-    // Check if payment is already processed
-    if (payment.status === "paid" || payment.status === "completed") {
-      return NextResponse.json(
-        { error: "Payment already processed" },
-        { status: 400 }
-      );
-    }
+      const amount = (intent.amount_received ?? intent.amount) / 100;
+      const transactionId =
+        typeof intent.latest_charge === "string" ? intent.latest_charge : intent.id;
+      const card = (intent.payment_method_types ?? []).includes("card");
 
-    // Simulate payment processing
-    const processingResult = await processPaymentWithProvider(body);
-
-    if (!processingResult.success) {
-      return NextResponse.json(
-        { error: processingResult.error },
-        { status: 400 }
-      );
-    }
-
-    // Update payment status
-    const updatedPayment = await db.collection("payments").findOneAndUpdate(
-      { _id: new ObjectId(paymentId) },
-      {
-        $set: {
-          status: "paid",
-          paidAmount: body.amount,
-          paidDate: new Date(),
-          paymentMethod: body.paymentMethod,
-          paymentMethodId: body.paymentMethodId,
-          transactionId: processingResult.transactionId,
-          processingFee: processingResult.processingFee,
-          notes: body.notes,
-          updatedAt: new Date(),
+      // Conditional update: if a concurrent request or the webhook settled it
+      // first, this matches nothing and we answer with their result.
+      const result = await db.collection("payments").findOneAndUpdate(
+        { _id: new ObjectId(paymentId), status: { $nin: PAID } },
+        {
+          $set: {
+            status: "paid",
+            paidAmount: amount,
+            paidDate: new Date(),
+            ...(card ? { paymentMethod: "credit_card" } : {}),
+            paymentMethodId: typeof intent.payment_method === "string" ? intent.payment_method : undefined,
+            transactionId,
+            stripeChargeId: transactionId,
+            updatedAt: new Date(),
+          },
         },
-      },
-      { returnDocument: "after" }
-    );
-
-    if (!updatedPayment.value) {
-      return NextResponse.json(
-        { error: "Failed to update payment" },
-        { status: 500 }
+        { returnDocument: "after", includeResultMetadata: true }
       );
+      const updated = result?.value;
+      if (!updated) {
+        const settled = await db.collection("payments").findOne({ _id: new ObjectId(paymentId) });
+        return NextResponse.json({
+          success: true,
+          alreadyProcessed: true,
+          data: { payment: settled, transaction: { id: transactionId, amount, status: "completed" } },
+        });
+      }
+
+      if (payment.type === "rent" && payment.leaseId) {
+        await updateLeasePaymentStatus(db, payment.leaseId, paymentId, amount);
+      }
+
+      triggerPaymentUpdate(updated);
+
+      await db.collection("payment_logs").insertOne({
+        paymentId: new ObjectId(paymentId),
+        action: "payment_processed",
+        amount,
+        paymentMethod: card ? "credit_card" : undefined,
+        transactionId,
+        processedBy: user.id,
+        timestamp: new Date(),
+      });
+
+      return NextResponse.json({
+        success: true,
+        data: { payment: updated, transaction: { id: transactionId, amount, status: "completed" } },
+      });
+    } catch (error) {
+      console.error("[payments/process] error:", error);
+      return fail(500, "Internal server error");
     }
-
-    // Update lease payment status if this is a rent payment
-    if (payment.type === "rent" && payment.leaseId) {
-      await updateLeasePaymentStatus(db, payment.leaseId, paymentId);
-    }
-
-    // Trigger real-time update
-    triggerPaymentUpdate(updatedPayment.value);
-
-    // Log payment processing
-    await db.collection("payment_logs").insertOne({
-      paymentId: new ObjectId(paymentId),
-      action: "payment_processed",
-      amount: body.amount,
-      paymentMethod: body.paymentMethod,
-      transactionId: processingResult.transactionId,
-      timestamp: new Date(),
-      notes: body.notes,
-    });
-
-    return NextResponse.json({
-      success: true,
-      data: {
-        payment: updatedPayment.value,
-        transaction: {
-          id: processingResult.transactionId,
-          amount: body.amount,
-          processingFee: processingResult.processingFee,
-          status: "completed",
-        },
-      },
-    });
-  } catch {
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
   }
-}
-
-// Simulate payment processing with a payment provider (Stripe, etc.)
-async function processPaymentWithProvider(paymentData: ProcessPaymentRequest) {
-  // Simulate processing delay
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-
-  // Simulate random success/failure (90% success rate)
-  const success = Math.random() > 0.1;
-
-  if (!success) {
-    return {
-      success: false,
-      error: "Payment declined by bank",
-    };
-  }
-
-  // Calculate processing fee
-  const processingFee = paymentData.paymentMethod === "credit_card" ? 2.95 : 0;
-
-  return {
-    success: true,
-    transactionId: `txn_${Date.now()}_${Math.random()
-      .toString(36)
-      .substr(2, 9)}`,
-    processingFee,
-    amount: paymentData.amount,
-  };
-}
+);
 
 // Update lease payment status when a payment is processed
 async function updateLeasePaymentStatus(
   db: any,
   leaseId: string,
-  paymentId: string
+  paymentId: string,
+  amount: number
 ) {
   try {
     // Find the lease
@@ -181,7 +187,7 @@ async function updateLeasePaymentStatus(
           paymentHistory: {
             paymentId: new ObjectId(paymentId),
             paidDate: new Date(),
-            amount: 0, // Will be updated with actual amount
+            amount,
             status: "paid",
           },
         },
@@ -198,47 +204,31 @@ async function updateLeasePaymentStatus(
   }
 }
 
-// GET endpoint to retrieve payment processing status
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const paymentId = (await params).id;
+// GET: processing status and log for one payment (same access rule as POST).
+export const GET = withRoleAndDB(ALL)(
+  async (user, _request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
+    try {
+      const paymentId = (await params).id;
+      if (!ObjectId.isValid(paymentId)) return fail(400, "Invalid payment ID");
 
-    // Connect to database
-    const { db } = await connectToDatabase();
+      const db = await getDb();
+      const payment = await db.collection("payments").findOne({ _id: new ObjectId(paymentId) });
+      if (!payment || !(await mayUse(user, payment))) return fail(404, "Payment not found");
 
-    // Find the payment with processing details
-    const payment = await db.collection("payments").findOne({
-      _id: new ObjectId(paymentId),
-    });
+      const logs = await db
+        .collection("payment_logs")
+        .find({ paymentId: new ObjectId(paymentId) })
+        .sort({ timestamp: -1 })
+        .limit(10)
+        .toArray();
 
-    if (!payment) {
-      return NextResponse.json({ error: "Payment not found" }, { status: 404 });
+      return NextResponse.json({
+        success: true,
+        data: { payment, logs, canProcess: !PAID.includes(payment.status) },
+      });
+    } catch (error) {
+      console.error("[payments/process] status error:", error);
+      return fail(500, "Internal server error");
     }
-
-    // Get processing logs
-    const logs = await db
-      .collection("payment_logs")
-      .find({ paymentId: new ObjectId(paymentId) })
-      .sort({ timestamp: -1 })
-      .limit(10)
-      .toArray();
-
-    return NextResponse.json({
-      success: true,
-      data: {
-        payment,
-        logs,
-        canProcess: !["paid", "completed"].includes(payment.status),
-      },
-    });
-  } catch (error) {
-    console.error("Error retrieving payment status:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
   }
-}
+);

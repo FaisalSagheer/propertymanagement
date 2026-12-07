@@ -4,39 +4,60 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { connectDB } from "@/lib/db";
 import { Lease } from "@/models";
+import { UserRole } from "@/types";
+import { requirePermission } from "@/lib/auth/require-permission";
+import { staffCanAccessLease } from "@/lib/auth/payment-access";
 import { autoInvoiceGenerationService } from "@/lib/services/auto-invoice-generation.service";
 import {
   createSuccessResponse,
   createErrorResponse,
   handleApiError,
+  withRoleAndDB,
 } from "@/lib/api-utils";
 import { Types } from "mongoose";
+
+/**
+ * Staff only. Generating invoices creates billing records and (optionally)
+ * emails tenants, so the caller must be a signed-in admin, or a manager whose
+ * own properties include this lease. An out-of-scope lease answers 404, the same
+ * as a missing one.
+ */
+const STAFF = [UserRole.ADMIN, UserRole.MANAGER];
 
 // ============================================================================
 // POST /api/leases/[id]/generate-invoices - Generate invoices for lease
 // ============================================================================
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export const POST = withRoleAndDB(STAFF)(
+  async (user, request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
   try {
-    await connectDB();
-
+    const denied = requirePermission(user, "lease_edit");
+    if (denied) return denied;
     const { id: leaseId } = await params;
 
     if (!Types.ObjectId.isValid(leaseId)) {
       return createErrorResponse("Invalid lease ID", 400);
     }
 
-    // Verify lease exists
+    // Verify the lease exists AND belongs to one of the caller's properties
+    const access = await staffCanAccessLease(user, leaseId);
+    if (!access.ok) {
+      return createErrorResponse("Lease not found", 404);
+    }
     const lease = await Lease.findById(leaseId);
     if (!lease) {
       return createErrorResponse("Lease not found", 404);
     }
 
-    const body = await request.json();
+    let body: Record<string, any>;
+    try {
+      body = await request.json();
+    } catch {
+      return createErrorResponse("A JSON body is required", 400);
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return createErrorResponse("A JSON object body is required", 400);
+    }
     const {
       generateOnLeaseCreation = true,
       generateMonthlyRent = true,
@@ -85,25 +106,27 @@ export async function POST(
   } catch (error) {
     return handleApiError(error, "Failed to generate invoices");
   }
-}
+});
 
 // ============================================================================
 // GET /api/leases/[id]/generate-invoices - Preview invoice generation
 // ============================================================================
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export const GET = withRoleAndDB(STAFF)(
+  async (user, request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
   try {
-    await connectDB();
-
+    const denied = requirePermission(user, "lease_view");
+    if (denied) return denied;
     const { id: leaseId } = await params;
 
     if (!Types.ObjectId.isValid(leaseId)) {
       return createErrorResponse("Invalid lease ID", 400);
     }
 
-    // Verify lease exists
+    // Verify the lease exists AND belongs to one of the caller's properties
+    const access = await staffCanAccessLease(user, leaseId);
+    if (!access.ok) {
+      return createErrorResponse("Lease not found", 404);
+    }
     const lease = await Lease.findById(leaseId).populate("tenantId propertyId");
     if (!lease) {
       return createErrorResponse("Lease not found", 404);
@@ -142,7 +165,7 @@ export async function GET(
   } catch (error) {
     return handleApiError(error, "Failed to calculate invoice preview");
   }
-}
+});
 
 // ============================================================================
 // HELPER FUNCTIONS
