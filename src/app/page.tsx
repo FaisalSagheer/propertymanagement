@@ -120,12 +120,6 @@ export default async function LandingPage() {
         }}
       />
 
-      {/* Without JavaScript the bar never turns solid on scroll, so make it solid
-          from the start rather than leave white links over a white page. */}
-      <noscript>
-        <style>{"[data-nav]{background:#020617}"}</style>
-      </noscript>
-
       <a
         href="#main"
         className="sr-only z-[60] rounded-full bg-white px-5 py-3 text-sm font-medium text-slate-900 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -134,11 +128,8 @@ export default async function LandingPage() {
       </a>
 
       {/* ── Navigation ─────────────────────────────────────────────────── */}
-      <header
-        data-nav
-        data-solid="false"
-        className="fixed inset-x-0 top-0 z-50 transition-colors duration-300 data-[solid=true]:bg-slate-950 data-[solid=true]:shadow-[0_1px_0_rgba(255,255,255,0.08)]"
-      >
+      {/* Not fixed: it sits over the top of the hero and scrolls away with the page. */}
+      <header className="absolute inset-x-0 top-0 z-50">
         <nav
           aria-label="Main"
           className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8"
@@ -510,7 +501,7 @@ export default async function LandingPage() {
             </p>
             <div data-reveal className="mt-10 flex flex-wrap justify-center gap-3">
               <Link href="/auth/signup" className={primaryBtn}>
-                Create your account
+                Start for free
                 <SolarIcon
                   icon={arrowIcon}
                   size={18}

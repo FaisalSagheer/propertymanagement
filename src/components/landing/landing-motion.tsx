@@ -12,7 +12,7 @@
  *   simply shown in its final state (the hidden start states in globals.css only
  *   exist under `html.motion-ok`, which this component removes).
  * - Markup hooks are data attributes, so the page itself stays a server component:
- *   data-nav (solid state is set from scroll position, see above), data-hero, data-px / data-pxy / data-scale (hero photo layers),
+ *   data-hero, data-px / data-pxy / data-scale (hero photo layers),
  *   data-hero-fade, data-split (SplitWords), data-reveal, data-clip, data-clip-img,
  *   data-laptop-section, data-laptop, data-float, data-scroll-to.
  *
@@ -38,16 +38,6 @@ export function LandingMotion() {
     // The inline script's failsafe is no longer needed: we are running.
     const w = window as unknown as { __motionFailsafe?: number };
     if (w.__motionFailsafe) window.clearTimeout(w.__motionFailsafe);
-
-    // Navigation turns solid once you leave the top. Plain scroll position, not
-    // ScrollTrigger (whose range ends at the page bottom and would switch it off
-    // there), and independent of motion preferences: legibility is not motion.
-    const nav = document.querySelector<HTMLElement>("[data-nav]");
-    const setSolid = () => {
-      if (nav) nav.dataset.solid = window.scrollY > 60 ? "true" : "false";
-    };
-    setSolid();
-    window.addEventListener("scroll", setSolid, { passive: true });
 
     const mm = gsap.matchMedia();
 
@@ -92,7 +82,7 @@ export function LandingMotion() {
             const target = document.querySelector<HTMLElement>(a.getAttribute("href") || "");
             if (!target || !lenis) return;
             e.preventDefault();
-            lenis.scrollTo(target, { offset: -64, duration: 1.2 });
+            lenis.scrollTo(target, { offset: 0, duration: 1.2 });
             target.setAttribute("tabindex", "-1");
             target.focus({ preventScroll: true });
           };
@@ -263,10 +253,7 @@ export function LandingMotion() {
       }
     );
 
-    return () => {
-      window.removeEventListener("scroll", setSolid);
-      mm.revert();
-    };
+    return () => mm.revert();
   }, []);
 
   return null;
