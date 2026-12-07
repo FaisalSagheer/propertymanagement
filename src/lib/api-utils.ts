@@ -4,6 +4,7 @@ import { ApiResponse, PaginationParams, UserRole } from "@/types";
 import { resolveUserRole } from "@/lib/auth/resolve-role";
 import connectDB, { connectDBSafe } from "./mongodb";
 import { ensureTenantProfile } from "./tenant-utils";
+import { escapeRegex } from "@/lib/escape-regex";
 // Import will be done dynamically to avoid circular dependencies
 
 export { formatCurrency } from "@/lib/utils/formatting";
@@ -123,8 +124,8 @@ export async function paginateQuery(
         { $or: query.$or }, // Keep existing $or (e.g., status filter)
         {
           $or: [
-            { name: { $regex: search, $options: "i" } },
-            { description: { $regex: search, $options: "i" } },
+            { name: { $regex: escapeRegex(search), $options: "i" } },
+            { description: { $regex: escapeRegex(search), $options: "i" } },
           ],
         },
       ];
@@ -132,8 +133,8 @@ export async function paginateQuery(
     } else {
       // No existing $or, safe to add search $or
       query.$or = [
-        { name: { $regex: search, $options: "i" } },
-        { description: { $regex: search, $options: "i" } },
+        { name: { $regex: escapeRegex(search), $options: "i" } },
+        { description: { $regex: escapeRegex(search), $options: "i" } },
       ];
     }
   }

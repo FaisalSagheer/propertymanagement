@@ -19,6 +19,7 @@ import {
   isValidObjectId,
 } from "@/lib/api-utils";
 
+import { escapeRegex } from "@/lib/escape-regex";
 const statusEnum = ["pending", "in-progress", "completed"] as const;
 const priorityEnum = ["low", "medium", "high"] as const;
 const categoryEnum = [
@@ -119,8 +120,8 @@ export const GET = withRoleAndDB([UserRole.ADMIN, UserRole.MANAGER])(
       if (propertyId) query.propertyId = propertyId;
       if (search) {
         query.$or = [
-          { title: { $regex: search, $options: "i" } },
-          { description: { $regex: search, $options: "i" } },
+          { title: { $regex: escapeRegex(search), $options: "i" } },
+          { description: { $regex: escapeRegex(search), $options: "i" } },
         ];
       }
 

@@ -12,6 +12,7 @@ import {
 import { UserRole } from "@/types";
 import { User } from "@/models";
 
+import { escapeRegex } from "@/lib/escape-regex";
 const DEFAULT_VISIBLE_ROLES: Partial<Record<UserRole, UserRole[]>> = {
   [UserRole.TENANT]: [
     UserRole.ADMIN,
@@ -120,9 +121,9 @@ export const GET = withRoleAndDB(ALLOWED_ROLES)(
 
       if (search) {
         filter.$or = [
-          { firstName: { $regex: search, $options: "i" } },
-          { lastName: { $regex: search, $options: "i" } },
-          { email: { $regex: search, $options: "i" } },
+          { firstName: { $regex: escapeRegex(search), $options: "i" } },
+          { lastName: { $regex: escapeRegex(search), $options: "i" } },
+          { email: { $regex: escapeRegex(search), $options: "i" } },
         ];
       }
 

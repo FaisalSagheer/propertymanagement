@@ -13,6 +13,7 @@ import { UserRole, PropertyStatus, PropertyType } from "@/types";
 import { requirePermission } from "@/lib/auth/require-permission";
 import { applyPropertyScope } from "@/lib/auth/property-scope";
 
+import { escapeRegex } from "@/lib/escape-regex";
 export const GET = withRoleAndDB([UserRole.ADMIN, UserRole.MANAGER])(
   // `user` was previously discarded as `_user`; units are derived from
   // properties, so the caller's property scope has to reach the $match below.
@@ -70,8 +71,8 @@ export const GET = withRoleAndDB([UserRole.ADMIN, UserRole.MANAGER])(
       if (type && Object.values(PropertyType).includes(type as any)) {
         match.type = type;
       }
-      if (state) match["address.state"] = { $regex: state, $options: "i" };
-      if (city)  match["address.city"]  = { $regex: city,  $options: "i" };
+      if (state) match["address.state"] = { $regex: escapeRegex(state), $options: "i" };
+      if (city)  match["address.city"]  = { $regex: escapeRegex(city),  $options: "i" };
 
       // ── Unit-level match ──────────────────────────────────────────────────
       const unitMatch: any = {};
@@ -103,8 +104,8 @@ export const GET = withRoleAndDB([UserRole.ADMIN, UserRole.MANAGER])(
       // ── Search ────────────────────────────────────────────────────────────
       const searchOr = search
         ? [
-            { name:               { $regex: search, $options: "i" } },
-            { "units.unitNumber": { $regex: search, $options: "i" } },
+            { name:               { $regex: escapeRegex(search), $options: "i" } },
+            { "units.unitNumber": { $regex: escapeRegex(search), $options: "i" } },
           ]
         : undefined;
 

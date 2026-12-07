@@ -17,6 +17,7 @@ import {
 import { z } from "zod";
 import mongoose from "mongoose";
 
+import { escapeRegex } from "@/lib/escape-regex";
 // ============================================================================
 // VALIDATION SCHEMAS
 // ============================================================================
@@ -83,9 +84,9 @@ export const GET = withRoleAndDB([UserRole.ADMIN, UserRole.MANAGER])(
 
       if (search) {
         query.$or = [
-          { label: { $regex: search, $options: "i" } },
-          { description: { $regex: search, $options: "i" } },
-          { name: { $regex: search, $options: "i" } },
+          { label: { $regex: escapeRegex(search), $options: "i" } },
+          { description: { $regex: escapeRegex(search), $options: "i" } },
+          { name: { $regex: escapeRegex(search), $options: "i" } },
         ];
       }
 

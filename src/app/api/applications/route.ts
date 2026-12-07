@@ -25,6 +25,7 @@ import {
   validateSchema,
 } from "@/lib/validations";
 
+import { escapeRegex } from "@/lib/escape-regex";
 // ============================================================================
 // GET /api/applications - Get all applications with pagination and filtering
 // ============================================================================
@@ -100,9 +101,9 @@ export async function GET(request: NextRequest) {
     const search = searchParams.get("search");
     if (search) {
       query.$or = [
-        { "personalInfo.firstName": { $regex: search, $options: "i" } },
-        { "personalInfo.lastName": { $regex: search, $options: "i" } },
-        { "personalInfo.email": { $regex: search, $options: "i" } },
+        { "personalInfo.firstName": { $regex: escapeRegex(search), $options: "i" } },
+        { "personalInfo.lastName": { $regex: escapeRegex(search), $options: "i" } },
+        { "personalInfo.email": { $regex: escapeRegex(search), $options: "i" } },
       ];
     }
 

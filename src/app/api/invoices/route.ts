@@ -16,6 +16,7 @@ import {
 } from "@/lib/api-utils";
 import { Types } from "mongoose";
 
+import { escapeRegex } from "@/lib/escape-regex";
 // ============================================================================
 // GET /api/invoices - List invoices with filtering
 // ============================================================================
@@ -122,12 +123,12 @@ export async function GET(request: NextRequest) {
         {
           $match: {
             $or: [
-              { invoiceNumber: { $regex: search, $options: "i" } },
-              { "tenantId.firstName": { $regex: search, $options: "i" } },
-              { "tenantId.lastName": { $regex: search, $options: "i" } },
-              { "tenantId.email": { $regex: search, $options: "i" } },
-              { "propertyId.name": { $regex: search, $options: "i" } },
-              { notes: { $regex: search, $options: "i" } },
+              { invoiceNumber: { $regex: escapeRegex(search), $options: "i" } },
+              { "tenantId.firstName": { $regex: escapeRegex(search), $options: "i" } },
+              { "tenantId.lastName": { $regex: escapeRegex(search), $options: "i" } },
+              { "tenantId.email": { $regex: escapeRegex(search), $options: "i" } },
+              { "propertyId.name": { $regex: escapeRegex(search), $options: "i" } },
+              { notes: { $regex: escapeRegex(search), $options: "i" } },
             ],
           },
         },

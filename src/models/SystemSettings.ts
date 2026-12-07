@@ -1,6 +1,7 @@
 import mongoose, { Schema, Model } from "mongoose";
 import { ISystemSettings } from "@/types";
 
+import { escapeRegex } from "../lib/escape-regex";
 const SystemSettingsSchema = new Schema<ISystemSettings>(
   {
     category: {
@@ -227,7 +228,7 @@ SystemSettingsSchema.statics.findByTags = function (tags: string[]) {
 };
 
 SystemSettingsSchema.statics.searchSettings = function (searchTerm: string) {
-  const regex = new RegExp(searchTerm, "i");
+  const regex = new RegExp(escapeRegex(searchTerm), "i");
   return this.find({
     $or: [
       { key: regex },

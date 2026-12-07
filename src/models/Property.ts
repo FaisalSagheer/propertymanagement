@@ -9,6 +9,7 @@ import {
   PropertyownerType,
 } from "@/types";
 
+import { escapeRegex } from "../lib/escape-regex";
 // Embedded Unit Schema for unified property-unit model
 const EmbeddedUnitSchema = new Schema(
   {
@@ -343,7 +344,7 @@ PropertySchema.statics.findByAgent = function (agentId: string) {
 };
 
 PropertySchema.statics.search = function (query: string) {
-  const searchRegex = new RegExp(query, "i");
+  const searchRegex = new RegExp(escapeRegex(query), "i");
   return this.find({
     $or: [
       { name: searchRegex },

@@ -16,6 +16,7 @@ import {
   parsePaginationParams,
 } from "@/lib/api-utils";
 
+import { escapeRegex } from "@/lib/escape-regex";
 // ============================================================================
 // GET /api/tenant/documents - Get tenant's documents
 // ============================================================================
@@ -64,9 +65,9 @@ export const GET = withRoleAndDB([UserRole.TENANT])(
         query.$and = query.$and || [];
         query.$and.push({
           $or: [
-            { name: { $regex: search, $options: "i" } },
-            { description: { $regex: search, $options: "i" } },
-            { tags: { $in: [new RegExp(search, "i")] } },
+            { name: { $regex: escapeRegex(search), $options: "i" } },
+            { description: { $regex: escapeRegex(search), $options: "i" } },
+            { tags: { $in: [new RegExp(escapeRegex(search), "i")] } },
           ],
         });
       }

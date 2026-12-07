@@ -30,6 +30,7 @@ import {
 } from "@/lib/auth/property-scope";
 import mongoose from "mongoose";
 
+import { escapeRegex } from "@/lib/escape-regex";
 // ============================================================================
 // GET /api/properties - Get all properties with pagination and filtering
 // ============================================================================
@@ -104,9 +105,9 @@ export const GET = withRoleAndDB([UserRole.ADMIN, UserRole.MANAGER])(
       if (filters.bedrooms) query["units.bedrooms"] = filters.bedrooms;
       if (filters.bathrooms) query["units.bathrooms"] = filters.bathrooms;
       if (filters.city)
-        query["address.city"] = { $regex: filters.city, $options: "i" };
+        query["address.city"] = { $regex: escapeRegex(filters.city), $options: "i" };
       if (filters.state)
-        query["address.state"] = { $regex: filters.state, $options: "i" };
+        query["address.state"] = { $regex: escapeRegex(filters.state), $options: "i" };
       // Note: unitType filtering now requires joining with Unit collection
       // This will be handled in the aggregation pipeline below
       if (filters.isMultiUnit !== undefined)
@@ -149,8 +150,8 @@ export const GET = withRoleAndDB([UserRole.ADMIN, UserRole.MANAGER])(
         // Add search functionality manually for admin
         if (search) {
           query.$or = [
-            { name: { $regex: search, $options: "i" } },
-            { description: { $regex: search, $options: "i" } },
+            { name: { $regex: escapeRegex(search), $options: "i" } },
+            { description: { $regex: escapeRegex(search), $options: "i" } },
           ];
         }
 

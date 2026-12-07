@@ -16,6 +16,7 @@ import {
 } from "@/types";
 import mongoose from "mongoose";
 
+import { escapeRegex } from "@/lib/escape-regex";
 export interface CreateEventParams {
   title: string;
   description?: string;
@@ -223,10 +224,10 @@ export class CalendarService {
     // Add search functionality
     if (search) {
       query.$or = [
-        { title: { $regex: search, $options: "i" } },
-        { description: { $regex: search, $options: "i" } },
-        { location: { $regex: search, $options: "i" } },
-        { notes: { $regex: search, $options: "i" } },
+        { title: { $regex: escapeRegex(search), $options: "i" } },
+        { description: { $regex: escapeRegex(search), $options: "i" } },
+        { location: { $regex: escapeRegex(search), $options: "i" } },
+        { notes: { $regex: escapeRegex(search), $options: "i" } },
       ];
     }
 

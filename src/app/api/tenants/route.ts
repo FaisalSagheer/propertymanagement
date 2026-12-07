@@ -26,6 +26,7 @@ import {
 } from "@/lib/validations";
 import { z } from "zod";
 
+import { escapeRegex } from "@/lib/escape-regex";
 // Schema for tenants listing filters (extends pagination with status)
 const tenantFilterSchema = paginationSchema.extend({
   status: z
@@ -144,9 +145,9 @@ export const GET = withRoleAndDB([UserRole.ADMIN, UserRole.MANAGER])(
               { $or: query.$or }, // Keep the status filter
               {
                 $or: [
-                  { firstName: { $regex: search, $options: "i" } },
-                  { lastName: { $regex: search, $options: "i" } },
-                  { email: { $regex: search, $options: "i" } },
+                  { firstName: { $regex: escapeRegex(search), $options: "i" } },
+                  { lastName: { $regex: escapeRegex(search), $options: "i" } },
+                  { email: { $regex: escapeRegex(search), $options: "i" } },
                 ],
               },
             ];
@@ -154,9 +155,9 @@ export const GET = withRoleAndDB([UserRole.ADMIN, UserRole.MANAGER])(
           } else {
             // No existing $or, safe to add search $or
             query.$or = [
-              { firstName: { $regex: search, $options: "i" } },
-              { lastName: { $regex: search, $options: "i" } },
-              { email: { $regex: search, $options: "i" } },
+              { firstName: { $regex: escapeRegex(search), $options: "i" } },
+              { lastName: { $regex: escapeRegex(search), $options: "i" } },
+              { email: { $regex: escapeRegex(search), $options: "i" } },
             ];
           }
         }
@@ -200,9 +201,9 @@ export const GET = withRoleAndDB([UserRole.ADMIN, UserRole.MANAGER])(
         if (search) {
           const searchCondition = {
             $or: [
-              { firstName: { $regex: search, $options: "i" } },
-              { lastName: { $regex: search, $options: "i" } },
-              { email: { $regex: search, $options: "i" } },
+              { firstName: { $regex: escapeRegex(search), $options: "i" } },
+              { lastName: { $regex: escapeRegex(search), $options: "i" } },
+              { email: { $regex: escapeRegex(search), $options: "i" } },
             ],
           };
 

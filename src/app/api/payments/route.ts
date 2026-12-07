@@ -16,6 +16,7 @@ import {
   createErrorResponse as createApiErrorResponse,
 } from "@/lib/api-utils";
 
+import { escapeRegex } from "@/lib/escape-regex";
 // Helper functions
 function createSuccessResponse(
   data: any,
@@ -152,12 +153,12 @@ export async function GET(request: NextRequest) {
         {
           $match: {
             $or: [
-              { "tenantId.firstName": { $regex: search, $options: "i" } },
-              { "tenantId.lastName": { $regex: search, $options: "i" } },
-              { "tenantId.email": { $regex: search, $options: "i" } },
-              { "propertyId.name": { $regex: search, $options: "i" } },
-              { description: { $regex: search, $options: "i" } },
-              { notes: { $regex: search, $options: "i" } },
+              { "tenantId.firstName": { $regex: escapeRegex(search), $options: "i" } },
+              { "tenantId.lastName": { $regex: escapeRegex(search), $options: "i" } },
+              { "tenantId.email": { $regex: escapeRegex(search), $options: "i" } },
+              { "propertyId.name": { $regex: escapeRegex(search), $options: "i" } },
+              { description: { $regex: escapeRegex(search), $options: "i" } },
+              { notes: { $regex: escapeRegex(search), $options: "i" } },
             ],
           },
         },

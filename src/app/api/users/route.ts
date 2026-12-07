@@ -20,6 +20,7 @@ import { validatePasswordPolicy } from "@/lib/auth/password-policy";
 import { auditService } from "@/lib/audit-service";
 import { AuditCategory, AuditAction, AuditSeverity } from "@/models/AuditLog";
 
+import { escapeRegex } from "@/lib/escape-regex";
 type AuthenticatedUser = {
   id: string;
   email: string;
@@ -73,9 +74,9 @@ export const GET = async (request: NextRequest) => {
     // Search filter
     if (search) {
       filter.$or = [
-        { firstName: { $regex: search, $options: "i" } },
-        { lastName: { $regex: search, $options: "i" } },
-        { email: { $regex: search, $options: "i" } },
+        { firstName: { $regex: escapeRegex(search), $options: "i" } },
+        { lastName: { $regex: escapeRegex(search), $options: "i" } },
+        { email: { $regex: escapeRegex(search), $options: "i" } },
       ];
     }
 

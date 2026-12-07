@@ -16,6 +16,7 @@ import {
   isValidObjectId,
 } from "@/lib/api-utils";
 
+import { escapeRegex } from "@/lib/escape-regex";
 // ============================================================================
 // GET /api/leases/[id]/documents - Get all documents for a lease
 // ============================================================================
@@ -70,9 +71,9 @@ export const GET = withRoleAndDB([UserRole.ADMIN, UserRole.MANAGER, UserRole.TEN
 
       if (search) {
         query.$or = [
-          { name: { $regex: search, $options: "i" } },
-          { description: { $regex: search, $options: "i" } },
-          { tags: { $in: [new RegExp(search, "i")] } },
+          { name: { $regex: escapeRegex(search), $options: "i" } },
+          { description: { $regex: escapeRegex(search), $options: "i" } },
+          { tags: { $in: [new RegExp(escapeRegex(search), "i")] } },
         ];
       }
 
