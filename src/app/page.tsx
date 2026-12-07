@@ -238,7 +238,7 @@ export default async function LandingPage() {
                   className="transition-transform group-hover:translate-x-1"
                 />
               </Link>
-              <a href="#control-room" data-scroll-to className={ghostBtn}>
+              <a href="#demo" data-scroll-to className={ghostBtn}>
                 See it in action
               </a>
             </div>
@@ -422,6 +422,52 @@ export default async function LandingPage() {
             </div>
           </section>
         )}
+
+        {/* ── Demo video: the real free-plan sign-up flow ───────────────── */}
+        <section id="demo" className="bg-white py-24 md:py-36">
+          <div className="mx-auto max-w-5xl px-5 sm:px-8">
+            <p
+              data-reveal
+              className="mb-5 text-center text-xs font-medium uppercase tracking-[0.22em] text-[#188182]"
+            >
+              Demo
+            </p>
+            <SplitWords
+              segments={["From free plan to", { text: "first property.", className: "text-[#188182]" }]}
+              className="text-center text-[clamp(2.2rem,5vw,4.25rem)] font-semibold leading-[1] tracking-[-0.035em]"
+            />
+            <p data-reveal className="mx-auto mt-6 max-w-xl text-center text-lg leading-relaxed text-neutral-600">
+              Twenty seconds: pick the free plan, create your account and land
+              on your dashboard. No card needed.
+            </p>
+            <div
+              data-reveal
+              className="mt-12 overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-950 shadow-2xl"
+            >
+              <video
+                className="aspect-video w-full"
+                controls
+                playsInline
+                muted
+                preload="none"
+                poster="/videos/demo-free-plan-poster.webp"
+                aria-label={`Demo: choosing the free plan and creating a ${BRAND} account`}
+              >
+                <source src="/videos/demo-free-plan.mp4" type="video/mp4" />
+                Your browser can't play this video.{" "}
+                <a href="/videos/demo-free-plan.mp4">Download it instead</a>.
+              </video>
+            </div>
+            <div className="mt-10 flex justify-center">
+              <Link
+                href="/auth/signup?plan=free"
+                className={`inline-flex h-14 items-center justify-center rounded-full bg-[#188182] px-9 text-[15px] font-medium text-white transition-colors hover:bg-[#136b6c] ${focus}`}
+              >
+                Start for free
+              </Link>
+            </div>
+          </div>
+        </section>
 
         {/* ── Pricing ──────────────────────────────────────────────────── */}
         <section id="pricing" className="bg-[#f7f7f4] py-24 md:py-36">
