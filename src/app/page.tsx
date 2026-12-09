@@ -136,7 +136,7 @@ export default async function LandingPage() {
         >
           <Link href="/" aria-label={`${BRAND} home`} className={focus}>
             <Image
-              src="/images/logo-light.png"
+              src="/images/logo-dark.png"
               alt={BRAND}
               width={872}
               height={224}
