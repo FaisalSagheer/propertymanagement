@@ -47,6 +47,7 @@ import {
 } from "lucide-react";
 import { UserRole } from "@/types";
 import { useTheme } from "next-themes";
+import { resolveLogoPath } from "@/lib/brand-logos";
 import { useSidebarCounts } from "@/hooks/useSidebarCounts";
 import { useDisplaySettingsSync } from "@/hooks/useDisplaySettingsSync";
 import { useLocalizationContext } from "@/components/providers/LocalizationProvider";
@@ -683,8 +684,8 @@ export function Sidebar({ className }: SidebarProps) {
 
     // Try to get custom logos from display settings, but fallback to defaults
     const branding = displaySettings?.branding;
-    const light = branding?.logoLight || defaultLight;
-    const dark = branding?.logoDark || defaultDark;
+    const light = resolveLogoPath(branding?.logoLight || defaultLight);
+    const dark = resolveLogoPath(branding?.logoDark || defaultDark);
 
     // Return appropriate logo based on theme
     let logoUrl;

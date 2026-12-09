@@ -5,6 +5,7 @@
 
 "use client";
 
+import { resolveLogoPath } from "@/lib/brand-logos";
 import React, { createContext, useContext, useEffect, useState } from "react";
 
 interface BrandingSettings {
@@ -57,8 +58,8 @@ export function BrandingProvider({ children }: BrandingProviderProps) {
               brandingData.primaryColor || defaultBranding.primaryColor,
             secondaryColor:
               brandingData.secondaryColor || defaultBranding.secondaryColor,
-            logoLight: brandingData.logoLight || defaultBranding.logoLight,
-            logoDark: brandingData.logoDark || defaultBranding.logoDark,
+            logoLight: resolveLogoPath(brandingData.logoLight || defaultBranding.logoLight),
+            logoDark: resolveLogoPath(brandingData.logoDark || defaultBranding.logoDark),
             favicon: brandingData.favicon || defaultBranding.favicon,
           });
         }
