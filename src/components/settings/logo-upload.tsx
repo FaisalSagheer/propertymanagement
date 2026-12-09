@@ -289,8 +289,8 @@ export function LogoUpload({
 
   const hasCurrentLogo =
     currentUrl &&
-    currentUrl !== "/images/logo-light.png" &&
-    currentUrl !== "/images/logo-dark.png" &&
+    currentUrl !== "/images/tenure-logo-light.png" &&
+    currentUrl !== "/images/tenure-logo-dark.png" &&
     currentUrl !== "/favicon.ico";
 
   // Reusable upload area. When triggerMode=true, clicking the box opens the dialog (not file picker)

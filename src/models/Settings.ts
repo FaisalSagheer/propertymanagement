@@ -238,8 +238,8 @@ const displaySettingsSchema = new Schema(
 
     // Branding settings (moved from system settings to user display preferences)
     branding: {
-      logoLight: { type: String, default: "/images/logo-light.png" },
-      logoDark: { type: String, default: "/images/logo-dark.png" },
+      logoLight: { type: String, default: "/images/tenure-logo-light.png" },
+      logoDark: { type: String, default: "/images/tenure-logo-dark.png" },
       favicon: { type: String, default: "/favicon.ico" },
       primaryColor: {
         type: String,

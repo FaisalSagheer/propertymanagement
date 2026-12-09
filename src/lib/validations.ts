@@ -1350,8 +1350,8 @@ export const displaySettingsSchema = z.object({
   // Branding settings (simplified to only what's used in the UI)
   branding: z
     .object({
-      logoLight: z.string().default("/images/logo-light.png"),
-      logoDark: z.string().default("/images/logo-dark.png"),
+      logoLight: z.string().default("/images/tenure-logo-light.png"),
+      logoDark: z.string().default("/images/tenure-logo-dark.png"),
       favicon: z.string().default("/favicon.ico"),
       primaryColor: z
         .string()

@@ -159,8 +159,8 @@ export async function GET(request: NextRequest) {
       // Migration: Ensure existing settings have branding configuration
       if (!displaySettings.branding) {
         displaySettings.branding = {
-          logoLight: "/images/logo-light.png",
-          logoDark: "/images/logo-dark.png",
+          logoLight: "/images/tenure-logo-light.png",
+          logoDark: "/images/tenure-logo-dark.png",
           favicon: "/favicon.ico",
           primaryColor: "#3B82F6",
           secondaryColor: "#64748B",

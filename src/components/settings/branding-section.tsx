@@ -154,8 +154,8 @@ export function BrandingSection({
 
       // Reset to default
       const defaultUrls = {
-        logoLight: "/images/logo-light.png",
-        logoDark: "/images/logo-dark.png",
+        logoLight: "/images/tenure-logo-light.png",
+        logoDark: "/images/tenure-logo-dark.png",
         favicon: "/favicon.ico",
       };
 
@@ -234,8 +234,8 @@ export function BrandingSection({
 
       // Reset to defaults
       form.setValue("branding", {
-        logoLight: "/images/logo-light.png",
-        logoDark: "/images/logo-dark.png",
+        logoLight: "/images/tenure-logo-light.png",
+        logoDark: "/images/tenure-logo-dark.png",
         favicon: "/favicon.ico",
         primaryColor: "#3B82F6",
         secondaryColor: "#64748B",

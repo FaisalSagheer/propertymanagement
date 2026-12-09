@@ -175,6 +175,6 @@ export function getDefaultCompanyInfo(): CompanyInfo {
     phone: "",
     email: "",
     website: "",
-    logo: "/images/logo-light.png",
+    logo: "/images/tenure-logo-light.png",
   };
 }

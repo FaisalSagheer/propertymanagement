@@ -89,7 +89,7 @@ export function LogoManagement({
     {
       _id: "temp-logo-light",
       key: "logo_light",
-      value: "/images/logo-light.png",
+      value: "/images/tenure-logo-light.png",
       dataType: "file",
       description: "Light theme logo",
       category: "branding",
@@ -100,7 +100,7 @@ export function LogoManagement({
     {
       _id: "temp-logo-dark",
       key: "logo_dark",
-      value: "/images/logo-dark.png",
+      value: "/images/tenure-logo-dark.png",
       dataType: "file",
       description: "Dark theme logo",
       category: "branding",

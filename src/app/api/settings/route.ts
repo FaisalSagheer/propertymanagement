@@ -29,7 +29,7 @@ async function createDefaultBrandingSettings(adminUserId: string) {
     {
       category: "branding",
       key: "logo_light",
-      value: "/images/logo-light.png",
+      value: "/images/tenure-logo-light.png",
       dataType: "file",
       description: "Light theme logo",
       isPublic: true,
@@ -39,7 +39,7 @@ async function createDefaultBrandingSettings(adminUserId: string) {
     {
       category: "branding",
       key: "logo_dark",
-      value: "/images/logo-dark.png",
+      value: "/images/tenure-logo-dark.png",
       dataType: "file",
       description: "Dark theme logo",
       isPublic: true,

@@ -24,8 +24,8 @@ interface BrandingContextType {
 const defaultBranding: BrandingSettings = {
   primaryColor: "#188182",
   secondaryColor: "#1F1F1F",
-  logoLight: "/images/logo-light.png",
-  logoDark: "/images/logo-dark.png",
+  logoLight: "/images/tenure-logo-light.png",
+  logoDark: "/images/tenure-logo-dark.png",
   favicon: "/favicon.ico",
 };
 

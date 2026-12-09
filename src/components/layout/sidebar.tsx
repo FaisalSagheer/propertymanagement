@@ -678,8 +678,8 @@ export function Sidebar({ className }: SidebarProps) {
   // Compute current logo URL from display settings and theme
   const currentLogoUrl = useMemo(() => {
     // Always use default logos as fallback - this ensures logo always displays
-    const defaultLight = "/images/logo-light.png";
-    const defaultDark = "/images/logo-dark.png";
+    const defaultLight = "/images/tenure-logo-light.png";
+    const defaultDark = "/images/tenure-logo-dark.png";
 
     // Try to get custom logos from display settings, but fallback to defaults
     const branding = displaySettings?.branding;

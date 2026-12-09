@@ -266,8 +266,8 @@ const displaySettingsSchema = new Schema<IDisplaySettings>(
 
     // Branding (optional)
     branding: {
-      logoLight: { type: String, default: "/images/logo-light.png" },
-      logoDark: { type: String, default: "/images/logo-dark.png" },
+      logoLight: { type: String, default: "/images/tenure-logo-light.png" },
+      logoDark: { type: String, default: "/images/tenure-logo-dark.png" },
       favicon: { type: String, default: "/favicon.ico" },
       primaryColor: {
         type: String,
@@ -374,8 +374,8 @@ displaySettingsSchema.statics.createDefaultDisplay = function (userId: string) {
     currency: "USD",
     // Branding configuration with default logos
     branding: {
-      logoLight: "/images/logo-light.png",
-      logoDark: "/images/logo-dark.png",
+      logoLight: "/images/tenure-logo-light.png",
+      logoDark: "/images/tenure-logo-dark.png",
       favicon: "/favicon.ico",
       primaryColor: "#3B82F6",
       secondaryColor: "#64748B",

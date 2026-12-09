@@ -26,8 +26,8 @@ const mockSettings = {
   theme: "system",
   currency: "USD",
   branding: {
-    logoLight: "/images/logo-light.png",
-    logoDark: "/images/logo-dark.png",
+    logoLight: "/images/tenure-logo-light.png",
+    logoDark: "/images/tenure-logo-dark.png",
     favicon: "/favicon.ico",
     primaryColor: "#3B82F6",
     secondaryColor: "#64748B",
@@ -185,8 +185,8 @@ describe("/api/settings/display", () => {
         expect.objectContaining({
           branding: expect.objectContaining({
             primaryColor: "#ff0000",
-            logoLight: "/images/logo-light.png", // preserved
-            logoDark: "/images/logo-dark.png", // preserved
+            logoLight: "/images/tenure-logo-light.png", // preserved
+            logoDark: "/images/tenure-logo-dark.png", // preserved
           }),
         })
       );

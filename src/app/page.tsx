@@ -37,7 +37,7 @@ import { SplitWords } from "@/components/landing/split-words";
  *    the repo: confirm it is yours to use.
  *  - /images/dashboard-laptop.webp : laptop mock-up composited from the project's
  *    own dashboard screenshots.
- *  - /images/logo-light.png : the product logo.
+ *  - /images/tenure-logo-light.png : the product logo.
  *  - Icons: Solar by 480 Design (CC BY 4.0) via Iconify, credited at the end of
  *    the page. No illustrations are drawn in code; no avatars are used.
  *
@@ -136,7 +136,7 @@ export default async function LandingPage() {
         >
           <Link href="/" aria-label={`${BRAND} home`} className={focus}>
             <Image
-              src="/images/logo-dark.png"
+              src="/images/tenure-logo-dark.png"
               alt={BRAND}
               width={872}
               height={224}
