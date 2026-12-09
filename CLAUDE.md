@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-PropertyPro (`propertypro` in package.json): a property management SaaS built on the Next.js App Router (Next 16, React 19, TypeScript), MongoDB/Mongoose 8, Auth.js (`next-auth` v5 beta), Stripe, Tailwind 4 and Radix/shadcn UI. Path alias `@/*` → `src/*`.
+Tenure (the visible brand; the repo and `propertypro` in package.json keep the old name, as do localStorage keys, upload folders and `PropertyProError`, which are not renamed because that would reset saved preferences and orphan uploaded files): a property management SaaS built on the Next.js App Router (Next 16, React 19, TypeScript), MongoDB/Mongoose 8, Auth.js (`next-auth` v5 beta), Stripe, Tailwind 4 and Radix/shadcn UI. Path alias `@/*` → `src/*`.
 
 ## Commands
 
@@ -61,5 +61,6 @@ Other one-off scripts in `src/scripts/` and `scripts/` are run directly with `np
 - Passwords: the length rule lives in `src/lib/auth/password-policy.ts` (shared by sign-up, reset, setup and the forms). `User.password` keeps its looser model-level `minlength` so seed scripts still work; enforce the policy at API boundaries.
 - Money routes (`src/lib/auth/payment-access.ts`, `stripe-access.ts`): every payment, lease-billing, ledger and Stripe payment-method route is behind `withRoleAndDB`. Staff scope comes from the record's parent property (`staffCanAccessProperty/Lease/Tenant/PaymentDoc`, `loadPaymentForStaff`); a tenant may only touch their own records (`ownStripeIdentity` gives their Stripe customer/ids). Out-of-scope ids answer 404, not 403. `POST /api/payments/[id]/process` never trusts the client: it needs the payment's own `stripePaymentIntentId`, retrieves the intent from Stripe, checks its `paymentId` metadata and `succeeded` status, records `amount_received`, and is idempotent. `GET /api/payments/stream` (SSE) is login-only, delivers each event only to the payment's tenant, an admin, or a manager whose properties include it, and caps open streams (5 per user, 500 total). Connections live in process memory, so on serverless use a shared channel for reliable delivery.
 - Search input: wrap any user text going into `$regex` / `new RegExp` with `escapeRegex` (`src/lib/escape-regex.ts`); unescaped, `[` is a 500 and `(a+)+$` is a ReDoS.
+- Brand assets: the mark is `public/images/logo-mark.svg` (also `src/app/icon.svg`); wordmarks `public/images/logo-light.png` (white text, for dark backgrounds) and `logo-dark.png`; `src/app/favicon.ico` and `apple-icon.png` are picked up by Next automatically; PWA icons are `public/icons/icon-*.png`. The page brand name is the `BRAND` const in `src/app/page.tsx`.
 - Client state: Zustand stores in `src/stores/`; hooks in `src/hooks/`; UI primitives (shadcn) in `src/components/ui/`.
 - `next.config.ts` sets `typescript.ignoreBuildErrors: true` and proxies PostHog under `/ingest/*`.

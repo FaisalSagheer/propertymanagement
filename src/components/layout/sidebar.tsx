@@ -777,7 +777,7 @@ export function Sidebar({ className }: SidebarProps) {
             <Image
               src={isCollapsed ? currentIconUrl : currentLogoUrl}
               loading="lazy"
-              alt="PropertyPro Logo"
+              alt="Tenure Logo"
               width={isCollapsed ? 32 : 140}
               height={isCollapsed ? 32 : 36}
               className={cn(

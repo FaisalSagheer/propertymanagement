@@ -1111,7 +1111,7 @@ export function UnifiedSettings({
                 Display & Appearance
               </CardTitle>
               <CardDescription>
-                Customize how PropertyPro looks and feels
+                Customize how Tenure looks and feels
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -1484,7 +1484,7 @@ export function UnifiedSettings({
                       <div className="space-y-2">
                         <Label>Company Name</Label>
                         <Input
-                          placeholder="PropertyPro"
+                          placeholder="Tenure"
                           value={settings.system?.branding?.companyName || ""}
                           onChange={(e) =>
                             setSettings({

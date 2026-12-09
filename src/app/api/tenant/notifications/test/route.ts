@@ -1,5 +1,5 @@
 /**
- * PropertyPro - Test Email Notification API
+ * Tenure - Test Email Notification API
  * Sends test emails to verify notification settings
  */
 
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
     // Send test email
     const emailData = {
       to: emailAddress,
-      subject: "PropertyPro - Test Notification",
+      subject: "Tenure - Test Notification",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px;">
@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
             </p>
             <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
             <p style="color: #999; font-size: 12px; text-align: center;">
-              This is an automated message from PropertyPro. Please do not reply to this email.
+              This is an automated message from Tenure. Please do not reply to this email.
             </p>
           </div>
         </div>
@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
         
         If you have any questions or need assistance, please contact your property manager.
         
-        This is an automated message from PropertyPro. Please do not reply to this email.
+        This is an automated message from Tenure. Please do not reply to this email.
       `,
     };
 

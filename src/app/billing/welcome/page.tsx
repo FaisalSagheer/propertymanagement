@@ -9,7 +9,7 @@ import Link from "next/link";
  * matter.
  */
 export const metadata = {
-  title: "Welcome to PropertyPro",
+  title: "Welcome to Tenure",
 };
 
 export default function BillingWelcomePage() {

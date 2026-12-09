@@ -18,7 +18,7 @@ const DEFAULT_BRANDING = {
   favicon: "/favicon.ico",
   primaryColor: "#3B82F6",
   secondaryColor: "#64748B",
-  companyName: "PropertyPro",
+  companyName: "Tenure",
 };
 
 /**

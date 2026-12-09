@@ -1,7 +1,7 @@
 import RequireAdmin from "@/components/auth/require-admin";
 
 export const metadata = {
-  title: "User Management | PropertyPro",
+  title: "User Management | Tenure",
 };
 
 /**

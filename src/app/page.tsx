@@ -51,12 +51,12 @@ import { SplitWords } from "@/components/landing/split-words";
  */
 
 export const metadata: Metadata = {
-  title: "PropertyPro - Property management software",
+  title: "Tenure - Property management software",
   description:
     "Leases, rent, repairs and paperwork for landlords and property managers, in one calm place. Start free.",
 };
 
-const BRAND = "PropertyPro";
+const BRAND = "Tenure";
 
 const SESSION_COOKIES = [
   "authjs.session-token",
@@ -138,8 +138,8 @@ export default async function LandingPage() {
             <Image
               src="/images/logo-light.png"
               alt={BRAND}
-              width={228}
-              height={42}
+              width={872}
+              height={224}
               priority
               className="h-7 w-auto sm:h-8"
             />
@@ -275,7 +275,7 @@ export default async function LandingPage() {
             <p data-reveal className="mt-8 max-w-xl text-lg leading-relaxed text-neutral-600">
               Renting out property is a lot of small promises: a lease to sign,
               a payment to reconcile, a boiler to fix, a certificate to renew.
-              PropertyPro keeps each one on record, reminds the right person,
+              Tenure keeps each one on record, reminds the right person,
               and shows you what is still open.
             </p>
             <ul data-reveal className="mt-8 space-y-3 text-[17px] text-neutral-800">

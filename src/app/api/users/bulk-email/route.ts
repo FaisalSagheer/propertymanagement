@@ -1,5 +1,5 @@
 /**
- * PropertyPro - Bulk Email API Route
+ * Tenure - Bulk Email API Route
  * Send emails to multiple users
  */
 
@@ -93,34 +93,34 @@ export const POST = withRoleAndDB([
           subject: subject,
           html: `
               <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                <h2 style="color: #333;">PropertyPro Notification</h2>
+                <h2 style="color: #333;">Tenure Notification</h2>
                 <p>Dear ${targetUser.firstName} ${targetUser.lastName},</p>
                 <div style="background-color: #f9f9f9; padding: 20px; border-radius: 5px; margin: 20px 0;">
                   ${message.replace(/\n/g, "<br>")}
                 </div>
                 <p style="color: #666; font-size: 14px;">
                   This message was sent by ${
-                    user.firstName || "PropertyPro Admin"
-                  } via the PropertyPro system.
+                    user.firstName || "Tenure Admin"
+                  } via the Tenure system.
                 </p>
                 <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
                 <p style="color: #999; font-size: 12px;">
-                  PropertyPro Property Management System
+                  Tenure Property Management System
                 </p>
               </div>
             `,
           text: `
-PropertyPro Notification
+Tenure Notification
 
 Dear ${targetUser.firstName} ${targetUser.lastName},
 
 ${message}
 
 This message was sent by ${
-            user.firstName || "PropertyPro Admin"
-          } via the PropertyPro system.
+            user.firstName || "Tenure Admin"
+          } via the Tenure system.
 
-PropertyPro Property Management System
+Tenure Property Management System
             `.trim(),
         };
 

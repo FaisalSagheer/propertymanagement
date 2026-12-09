@@ -38,7 +38,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Critical Error - PropertyPro</title>
+        <title>Critical Error - Tenure</title>
         <style>{`
           * {
             margin: 0;

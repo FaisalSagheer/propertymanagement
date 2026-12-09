@@ -88,7 +88,7 @@ export function EnhancedLeaseInvoice({
       lease.tenantId?.userId?.firstName || "Tenant"
     },\n\nPlease find attached your lease invoice for ${
       lease.propertyId?.name || "the property"
-    }.\n\nBest regards,\n${companyInfo?.name || "PropertyPro Management"}`
+    }.\n\nBest regards,\n${companyInfo?.name || "Tenure Management"}`
   );
 
   // Build a PrintableInvoice from lease data (keeps print and download identical)

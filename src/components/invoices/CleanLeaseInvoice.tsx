@@ -23,7 +23,7 @@ import { formatCurrency } from "@/lib/utils/formatting";
 export function CleanLeaseInvoice({
   lease,
   companyInfo = {
-    name: "PropertyPro Management",
+    name: "Tenure Management",
     address: "123 Business Ave, Suite 100, City, State 12345",
     phone: "+1 (555) 123-4567",
     email: "info@PropertyPro.com",

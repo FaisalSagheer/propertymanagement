@@ -40,7 +40,7 @@ const DEFAULT_BRANDING: Branding = {
   favicon: "/favicon.ico",
   primaryColor: "#188182",
   secondaryColor: "#1F1F1F",
-  companyName: "PropertyPro",
+  companyName: "Tenure",
 };
 
 export default function SignInPage() {
