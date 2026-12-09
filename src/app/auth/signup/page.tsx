@@ -2,7 +2,6 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AuthLogo } from "@/components/auth/auth-logo";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import {
@@ -136,7 +135,6 @@ function SignUpForm() {
       <div className="max-w-lg w-full space-y-8">
         {/* Header */}
         <div className="text-center">
-          <AuthLogo />
           <h2 className="mt-6 text-3xl font-extrabold text-gray-900 dark:text-gray-100">
             Create your account
           </h2>

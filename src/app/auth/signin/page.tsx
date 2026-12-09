@@ -1,6 +1,5 @@
 "use client";
 
-import { AuthLogo } from "@/components/auth/auth-logo";
 import Link from "next/link";
 
 import { useState, useEffect } from "react";
@@ -111,7 +110,6 @@ export default function SignInPage() {
 
         {/* Header */}
         <div className="text-center">
-          <AuthLogo />
           <h2 className="mt-6 text-3xl font-extrabold text-gray-900 dark:text-gray-100">
             Sign in to your account
           </h2>
